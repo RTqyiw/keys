@@ -1,0 +1,173 @@
+{% extends "base.html" %}
+{% block title %}История — Key Manager{% endblock %}
+{% block content %}
+
+<div class="section">
+  <div class="section-header">
+    <div class="section-title">📋 История действий <span class="badge">{{ log|length }}</span></div>
+  </div>
+  <table>
+    <thead>
+      <tr>
+        <th style="width:150px">Время (UTC)</th>
+        <th style="width:110px">Пользователь</th>
+        <th style="width:170px">Действие</th>
+        <th>Детали</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for entry in log %}
+      {% set detail = entry.detail %}
+      <tr>
+        <td style="color:#666;font-size:.85rem">{{ entry.ts }}</td>
+
+        <!-- Пользователь -->
+        <td>
+          {% if entry.user == 'MOD' %}
+            <span style="color:#f39c12;font-size:.85rem">🤖 MOD</span>
+          {% elif entry.user == 'RTqyiw' %}
+            <span style="color:#f39c12;font-weight:600">★ {{ entry.user }}</span>
+          {% else %}
+            <span style="color:#7ecfff">{{ entry.user }}</span>
+          {% endif %}
+        </td>
+
+        <!-- Действие — иконка + текст -->
+        <td>
+          {% if entry.action == 'LOGIN' %}
+            <span style="color:#27ae60">🔓 Вход</span>
+          {% elif entry.action == 'LOGOUT' %}
+            <span style="color:#888">🔒 Выход</span>
+          {% elif entry.action == 'GENERATE' %}
+            <span style="color:#3498db">✨ Генерация</span>
+          {% elif entry.action == 'DELETE_KEY' %}
+            <span style="color:#e55">🗑 Удалён ключ</span>
+          {% elif entry.action == 'BULK_DELETE' %}
+            <span style="color:#e55">🗑 Массовое удаление</span>
+          {% elif entry.action == 'DELETE_ALL_USED' %}
+            <span style="color:#e55">🗑 Удалены все использованные</span>
+          {% elif entry.action == 'RESET_HWID' %}
+            <span style="color:#e67e22">↺ Сброс HWID</span>
+          {% elif entry.action == 'BULK_RESET' %}
+            <span style="color:#e67e22">↺ Массовый сброс HWID</span>
+          {% elif entry.action == 'ADD_USER' %}
+            <span style="color:#9b59b6">👤 Добавлен пользователь</span>
+          {% elif entry.action == 'EDIT_USER' %}
+            <span style="color:#f39c12">✏️ Изменён пользователь</span>
+          {% elif entry.action == 'DELETE_USER' %}
+            <span style="color:#e55">❌ Удалён пользователь</span>
+          {% elif entry.action == 'KEY_ACTIVATED' %}
+            <span style="color:#27ae60">🔑 Активация ключа</span>
+          {% else %}
+            <span style="color:#aaa;font-family:monospace;font-size:.82rem">{{ entry.action }}</span>
+          {% endif %}
+        </td>
+
+        <!-- Детали — компактно -->
+        <td style="font-size:.85rem">
+          {% if entry.action in ['LOGIN', 'LOGOUT'] %}
+            {# Ничего не показываем — и так понятно #}
+            <span style="color:#444">—</span>
+
+          {% elif entry.action == 'DELETE_KEY' %}
+            <span class="key-mono">{{ detail.replace('key=', '') }}</span>
+
+          {% elif entry.action == 'RESET_HWID' %}
+            <span class="key-mono">{{ detail.replace('key=', '') }}</span>
+
+          {% elif entry.action == 'KEY_ACTIVATED' %}
+            {% set parts = detail.split(' ') %}
+            <div>
+              <span style="color:#888">ключ: </span><span class="key-mono">{{ parts[0].replace('key=','') }}</span>
+            </div>
+            <div style="margin-top:2px">
+              <span style="color:#888">hwid: </span><span class="hwid-mono">{{ parts[1].replace('hwid=','') if parts|length > 1 }}</span>
+            </div>
+
+          {% elif entry.action in ['ADD_USER', 'EDIT_USER', 'DELETE_USER'] %}
+            {% set uname = detail.split(' ')[0].replace('username=','') %}
+            <div>
+              <span style="color:#7ecfff">{{ uname }}</span>
+              {% if 'create=True' in detail %}<span class="perm-tag create">Создание</span>{% endif %}
+              {% if 'delete=True' in detail %}<span class="perm-tag delete">Удаление</span>{% endif %}
+              {% if 'reset=True' in detail %}<span class="perm-tag reset">Сброс HWID</span>{% endif %}
+              {% if 'history=True' in detail %}<span class="perm-tag history">История</span>{% endif %}
+            </div>
+
+          {% elif entry.action in ['GENERATE', 'BULK_DELETE', 'BULK_RESET', 'DELETE_ALL_USED'] %}
+            {% set count_str = '' %}
+            {% for part in detail.split(' ') %}
+              {% if part.startswith('count=') %}{% set count_str = part.replace('count=','') %}{% endif %}
+              {% if part.startswith('removed=') %}{% set count_str = part.replace('removed=','') %}{% endif %}
+            {% endfor %}
+            {% set keys_part = detail.split('keys=')[1] if 'keys=' in detail else '' %}
+            {% set key_list = keys_part.split(', ') if keys_part else [] %}
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+              {% if count_str %}
+                <span style="background:#2a2a2a;border-radius:4px;padding:2px 8px;color:#aaa;font-size:.82rem">{{ count_str }} ключей</span>
+              {% endif %}
+              {% if key_list %}
+              <button class="toggle-btn" onclick="toggleKeys(this)">показать ключи ▾</button>
+              {% endif %}
+            </div>
+            {% if key_list %}
+            <div class="keys-list" style="display:none;margin-top:8px;max-height:120px;overflow-y:auto;background:#111;border:1px solid #222;border-radius:6px;padding:8px 10px">
+              {% for k in key_list %}
+                <span class="key-mono" style="margin-right:8px;display:inline-block;margin-bottom:2px">{{ k }}</span>
+              {% endfor %}
+            </div>
+            {% endif %}
+
+          {% else %}
+            <span style="color:#666;font-family:monospace;font-size:.82rem">{{ detail }}</span>
+          {% endif %}
+        </td>
+      </tr>
+      {% else %}
+      <tr class="empty-row"><td colspan="4">История пуста</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<style>
+.perm-tag {
+  display: inline-block;
+  border-radius: 4px;
+  padding: 1px 7px;
+  font-size: .76rem;
+  margin-left: 4px;
+}
+.perm-tag.create  { background:#1a3a1a; color:#5c5; }
+.perm-tag.delete  { background:#3a1a1a; color:#e55; }
+.perm-tag.reset   { background:#3a2a00; color:#e67e22; }
+.perm-tag.history { background:#1a1a3a; color:#7ecfff; }
+
+.toggle-btn {
+  background: #2a2a2a;
+  border: 1px solid #333;
+  color: #888;
+  border-radius: 4px;
+  padding: 2px 10px;
+  font-size: .78rem;
+  cursor: pointer;
+  transition: all .15s;
+}
+.toggle-btn:hover { border-color: #555; color: #ccc; }
+</style>
+
+<script>
+function toggleKeys(btn) {
+  const list = btn.closest('div').nextElementSibling;
+  if (!list) return;
+  if (list.style.display === 'none') {
+    list.style.display = 'block';
+    btn.textContent = 'скрыть ключи ▴';
+  } else {
+    list.style.display = 'none';
+    btn.textContent = 'показать ключи ▾';
+  }
+}
+</script>
+
+{% endblock %}

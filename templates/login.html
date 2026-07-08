@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <title>Вход — Key Manager</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: #0f0f0f;
+      color: #e0e0e0;
+      font-family: 'Segoe UI', sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+    }
+    .card {
+      background: #1a1a1a;
+      border: 1px solid #2a2a2a;
+      border-radius: 10px;
+      padding: 40px;
+      width: 340px;
+    }
+    h1 { font-size: 1.4rem; color: #e55; margin-bottom: 24px; text-align: center; }
+    label { display: block; color: #888; font-size: .82rem; margin-bottom: 4px; margin-top: 14px; }
+    input[type=text], input[type=password] {
+      width: 100%;
+      padding: 10px 14px;
+      background: #111;
+      border: 1px solid #333;
+      border-radius: 6px;
+      color: #fff;
+      font-size: 1rem;
+      outline: none;
+    }
+    input:focus { border-color: #e55; }
+    button {
+      width: 100%;
+      padding: 10px;
+      background: #c0392b;
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      font-size: 1rem;
+      cursor: pointer;
+      margin-top: 20px;
+      transition: background .2s;
+    }
+    button:hover { background: #e74c3c; }
+    .flash { color: #e55; font-size: .88rem; margin-top: 10px; text-align: center; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>🔑 Key Manager</h1>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for cat, msg in messages %}
+        <div class="flash">{{ msg }}</div>
+      {% endfor %}
+    {% endwith %}
+    <form method="POST">
+      <label>Логин</label>
+      <input type="text" name="username" placeholder="Логин" autofocus>
+      <label>Пароль</label>
+      <input type="password" name="password" placeholder="••••••••">
+      <button type="submit">Войти</button>
+    </form>
+  </div>
+</body>
+</html>

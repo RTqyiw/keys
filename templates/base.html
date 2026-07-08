@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <title>{% block title %}Key Manager{% endblock %}</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: #0f0f0f; color: #e0e0e0; font-family: 'Segoe UI', sans-serif; min-height: 100vh; }
+
+    nav {
+      background: #1a1a1a;
+      border-bottom: 1px solid #2a2a2a;
+      padding: 0 32px;
+      display: flex;
+      align-items: center;
+      height: 52px;
+      gap: 0;
+    }
+    .nav-logo { color: #e55; font-size: 1.1rem; font-weight: 700; margin-right: 32px; }
+    .nav-links { display: flex; gap: 4px; flex: 1; }
+    .nav-links a {
+      color: #888;
+      text-decoration: none;
+      font-size: .9rem;
+      padding: 6px 14px;
+      border-radius: 6px;
+      transition: all .15s;
+    }
+    .nav-links a:hover { background: #252525; color: #ccc; }
+    .nav-links a.active { background: #2a2a2a; color: #fff; }
+    .nav-links a.superadmin-link { color: #f39c12; }
+    .nav-links a.superadmin-link:hover { background: #2a2200; color: #f39c12; }
+    .nav-right { display: flex; align-items: center; gap: 14px; }
+    .nav-user { color: #666; font-size: .85rem; }
+    .nav-user span { color: #aaa; }
+    .nav-logout { color: #666; text-decoration: none; font-size: .85rem; }
+    .nav-logout:hover { color: #e55; }
+
+    .container { max-width: 1100px; margin: 36px auto; padding: 0 24px; }
+
+    .flash-success { background: #1a3a1a; border: 1px solid #2a5a2a; color: #5a5; border-radius: 6px; padding: 10px 16px; margin-bottom: 20px; }
+    .flash-error   { background: #3a1a1a; border: 1px solid #5a2a2a; color: #e55; border-radius: 6px; padding: 10px 16px; margin-bottom: 20px; }
+
+    /* Stats */
+    .stats { display: flex; gap: 16px; margin-bottom: 28px; }
+    .stat { background: #1a1a1a; border: 1px solid #2a2a2a; border-radius: 8px; padding: 16px 28px; text-align: center; flex: 1; }
+    .stat .num { font-size: 2rem; font-weight: 700; color: #e55; }
+    .stat .lbl { font-size: .8rem; color: #888; margin-top: 4px; }
+
+    /* Panel */
+    .panel { background: #1a1a1a; border: 1px solid #2a2a2a; border-radius: 8px; padding: 20px 24px; margin-bottom: 28px; }
+
+    /* Buttons */
+    .btn { padding: 8px 18px; border: none; border-radius: 6px; font-size: .9rem; cursor: pointer; transition: background .2s; text-decoration: none; display: inline-block; }
+    .btn-red    { background: #c0392b; color: #fff; }
+    .btn-red:hover { background: #e74c3c; }
+    .btn-gray   { background: #2a2a2a; color: #ccc; }
+    .btn-gray:hover { background: #333; }
+    .btn-green  { background: #1a6b3c; color: #fff; }
+    .btn-green:hover { background: #27ae60; }
+    .btn-orange { background: #7d4e00; color: #fff; }
+    .btn-orange:hover { background: #e67e22; }
+    .btn-yellow { background: #7d6a00; color: #fff; }
+    .btn-yellow:hover { background: #f1c40f; color: #000; }
+    .btn-sm { padding: 4px 12px; font-size: .82rem; }
+
+    /* Section */
+    .section { margin-bottom: 36px; }
+    .section-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+    .section-title { font-size: 1rem; font-weight: 600; color: #ccc; display: flex; align-items: center; gap: 8px; }
+    .badge { background: #2a2a2a; color: #aaa; border-radius: 20px; padding: 2px 10px; font-size: .8rem; }
+
+    /* Table */
+    table { width: 100%; border-collapse: collapse; background: #1a1a1a; border: 1px solid #2a2a2a; border-radius: 8px; overflow: hidden; }
+    th { background: #111; color: #888; font-size: .8rem; text-transform: uppercase; letter-spacing: .05em; padding: 10px 16px; text-align: left; border-bottom: 1px solid #2a2a2a; }
+    td { padding: 10px 16px; border-bottom: 1px solid #1f1f1f; font-size: .9rem; }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: #1f1f1f; }
+    .empty-row td { text-align: center; color: #555; padding: 24px; }
+
+    .key-mono  { font-family: monospace; color: #7ecfff; font-size: .92rem; }
+    .hwid-mono { font-family: monospace; color: #aaa; font-size: .82rem; }
+    .status-free { color: #27ae60; font-size: .82rem; }
+
+    /* Copy */
+    .copy-btn { background: none; border: 1px solid #333; color: #888; border-radius: 4px; padding: 2px 8px; font-size: .75rem; cursor: pointer; transition: all .15s; }
+    .copy-btn:hover { border-color: #7ecfff; color: #7ecfff; }
+    .copy-btn.copied { border-color: #27ae60; color: #27ae60; }
+
+    /* Forms inline */
+    .form-inline { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    input[type=text], input[type=password], input[type=number] {
+      padding: 8px 12px; background: #111; border: 1px solid #333; border-radius: 6px; color: #fff; font-size: .9rem; outline: none;
+    }
+    input:focus { border-color: #e55; }
+    input[type=number] { width: 80px; }
+    input[type=checkbox] { accent-color: #e55; width: 16px; height: 16px; cursor: pointer; }
+
+    /* Role badge */
+    .role-superadmin { color: #f39c12; font-size: .82rem; font-weight: 600; }
+    .role-admin      { color: #7ecfff; font-size: .82rem; }
+    .perm-yes { color: #27ae60; }
+    .perm-no  { color: #555; }
+  </style>
+</head>
+<body>
+<nav>
+  <span class="nav-logo">🔑 Key Manager</span>
+  <div class="nav-links">
+    <a href="{{ url_for('index') }}" class="{{ 'active' if request.endpoint == 'index' }}">Ключи</a>
+    {% if user_info.get('can_history') or user_info.get('role') == 'superadmin' %}
+    <a href="{{ url_for('history') }}" class="{{ 'active' if request.endpoint == 'history' }}">История</a>
+    {% endif %}
+    {% if user_info.get('role') == 'superadmin' %}
+    <a href="{{ url_for('settings') }}" class="superadmin-link {{ 'active' if request.endpoint == 'settings' }}">⚙ Настройки</a>
+    {% endif %}
+  </div>
+  <div class="nav-right">
+    <span class="nav-user">Вы: <span>{{ current_user }}</span></span>
+    <a href="{{ url_for('logout') }}" class="nav-logout">Выйти</a>
+  </div>
+</nav>
+
+<div class="container">
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for cat, msg in messages %}
+      <div class="flash-{{ cat }}">{{ msg }}</div>
+    {% endfor %}
+  {% endwith %}
+  {% block content %}{% endblock %}
+</div>
+
+<script>
+function copyKey(btn, key) {
+  navigator.clipboard.writeText(key).then(() => {
+    btn.textContent = "✓";
+    btn.classList.add("copied");
+    setTimeout(() => { btn.textContent = "copy"; btn.classList.remove("copied"); }, 1500);
+  });
+}
+</script>
+</body>
+</html>

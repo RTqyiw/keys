@@ -1,0 +1,16 @@
+{
+  "RTqyiw": {
+    "password": "Loki",
+    "role": "superadmin",
+    "can_create": true,
+    "can_delete": true
+  },
+  "Rainder": {
+    "password": "Rainder",
+    "role": "admin",
+    "can_create": true,
+    "can_delete": true,
+    "can_reset": true,
+    "can_history": false
+  }
+}
